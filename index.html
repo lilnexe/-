@@ -956,14 +956,15 @@ function bestStreak() {
   store("kat_best", String(best));
   return best;
 }
-const NTFY_TOPIC = "kat-card-95ca23af26c10a5475323f8a"; // секретное имя канала: подпишись на него в приложении ntfy
+const SEND_URL = "https://script.google.com/macros/s/AKfycbw8zRzo1b4j20XIu9NCQhDHAszFF5mJYIhJqGrMa3ClApeGuR1lyWcK6FRySTLXee0-Jw/exec";
 function sendToHim(text, btn, onSent) {
   const label = btn.textContent;
   btn.disabled = true;
   btn.textContent = "Отправляю…";
-  fetch("https://ntfy.sh/" + NTFY_TOPIC, { method: "POST", body: text })
-    .then(r => { if (!r.ok) throw new Error(r.status); btn.textContent = "Отправлено ✓"; if (onSent) onSent(); })
-    .catch(e => { btn.textContent = "Не отправилось (" + (/^\d+$/.test(e.message) ? "код " + e.message : "нет связи с ntfy.sh: " + e.message) + "). Нажми ещё раз"; })
+  // no-cors: ответ Google прочитать нельзя, ошибка будет только если нет связи
+  fetch(SEND_URL, { method: "POST", mode: "no-cors", body: text })
+    .then(() => { btn.textContent = "Отправлено ✓"; if (onSent) onSent(); })
+    .catch(e => { btn.textContent = "Не отправилось (нет связи: " + e.message + "). Нажми ещё раз"; })
     .finally(() => { btn.disabled = false; setTimeout(() => { if (btn.textContent === "Отправлено ✓") btn.textContent = label; }, 3000); });
 }
 const extraEl = document.getElementById("extra"), extraBody = document.getElementById("extraBody");
